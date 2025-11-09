@@ -1,0 +1,15 @@
+# requirements.txt
+# Core dependencies
+click>=8.0.0
+rich>=13.0.0
+tabulate>=0.9.0
+colorama>=0.4.6
+PyYAML>=6.0.0
+progress>=2.0.0
+
+# Network scanning
+scapy>=2.4.5
+python-nmap>=0.7.1
+
+# Optional: for HTML reports
+Jinja2>=3.0.0

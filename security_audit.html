@@ -1,0 +1,160 @@
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>NRVS Scan Report</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            .header { background: #2c3e50; color: white; padding: 20px; border-radius: 5px; }
+            .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+            table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+            th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+            th { background-color: #f2f2f2; }
+            .high { color: red; font-weight: bold; }
+            .medium { color: orange; }
+            .low { color: green; }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h1>NRVS Scan Report</h1>
+            <p>Generated on: 1762498463.8559852</p>
+        </div>
+        
+        <div class="section">
+            <h2>Scan Information</h2>
+            <p><strong>Target:</strong> 192.168.1.0/24</p>
+            <p><strong>Scan Type:</strong> vulnerability</p>
+            <p><strong>Duration:</strong> 26.27 seconds</p>
+        </div>
+        
+        
+        <div class="section">
+            <h2>Discovered Hosts (2)</h2>
+            <table>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Hostname</th>
+                    <th>MAC Address</th>
+                    <th>Status</th>
+                    <th>Open Ports</th>
+                </tr>
+                
+                <tr>
+                    <td>192.168.1.5</td>
+                    <td>None</td>
+                    <td>None</td>
+                    <td>up</td>
+                    <td>5</td>
+                </tr>
+                
+                <tr>
+                    <td>192.168.1.1</td>
+                    <td>dsldevice.lan</td>
+                    <td>None</td>
+                    <td>up</td>
+                    <td>2</td>
+                </tr>
+                
+            </table>
+        </div>
+        
+        
+        
+        
+        <div class="section">
+            <h3>Open Ports on 192.168.1.5</h3>
+            <table>
+                <tr>
+                    <th>Port</th>
+                    <th>Protocol</th>
+                    <th>State</th>
+                </tr>
+                
+                <tr>
+                    <td>135</td>
+                    <td>tcp</td>
+                    <td>open</td>
+                </tr>
+                
+                <tr>
+                    <td>139</td>
+                    <td>tcp</td>
+                    <td>open</td>
+                </tr>
+                
+                <tr>
+                    <td>445</td>
+                    <td>tcp</td>
+                    <td>open</td>
+                </tr>
+                
+                <tr>
+                    <td>902</td>
+                    <td>tcp</td>
+                    <td>open</td>
+                </tr>
+                
+                <tr>
+                    <td>912</td>
+                    <td>tcp</td>
+                    <td>open</td>
+                </tr>
+                
+            </table>
+        </div>
+        
+        
+        
+        <div class="section">
+            <h3>Vulnerabilities on 192.168.1.5</h3>
+            <table>
+                <tr>
+                    <th>Port</th>
+                    <th>Severity</th>
+                    <th>Description</th>
+                    <th>Recommendation</th>
+                </tr>
+                
+                <tr>
+                    <td>445</td>
+                    <td class="medium">MEDIUM</td>
+                    <td>SMB service detected</td>
+                    <td>Ensure SMB signing is required and shares are properly secured</td>
+                </tr>
+                
+            </table>
+        </div>
+        
+        
+        
+        <div class="section">
+            <h3>Open Ports on 192.168.1.1</h3>
+            <table>
+                <tr>
+                    <th>Port</th>
+                    <th>Protocol</th>
+                    <th>State</th>
+                </tr>
+                
+                <tr>
+                    <td>80</td>
+                    <td>tcp</td>
+                    <td>open</td>
+                </tr>
+                
+                <tr>
+                    <td>443</td>
+                    <td>tcp</td>
+                    <td>open</td>
+                </tr>
+                
+            </table>
+        </div>
+        
+        
+        
+        
+    </body>
+    </html>
+    

@@ -1,0 +1,1401 @@
+# core/service_detector.py
+"""
+Service detection module for NRVS - COMPREHENSIVE VERSION
+"""
+
+import socket
+from typing import List, Dict, Any
+
+class ServiceDetector:
+    def __init__(self, timeout=3, verbose=0):
+        self.timeout = timeout
+        self.verbose = verbose
+        
+    def detect_services(self, host: str, ports: List[Dict]) -> Dict[int, Dict]:
+        """Detect services on open ports"""
+        if self.verbose > 0:
+            print("[DEBUG] USING COMPREHENSIVE SERVICE DETECTOR")
+        
+        services = {}
+        
+        for port_info in ports:
+            port = port_info['port']
+            service_info = self._detect_service_comprehensive(host, port)
+            if service_info:
+                services[port] = service_info
+                if self.verbose > 0:
+                    print(f"[DEBUG] Port {port} -> '{service_info['service']}'")
+        
+        return services
+    
+    def _detect_service_comprehensive(self, host: str, port: int) -> Dict[str, Any]:
+        """Comprehensive service detection with vast database"""
+        # VAST SERVICE MAPPING - 150+ SERVICES
+        service_map = self._get_comprehensive_service_map()
+        
+        if port not in service_map:
+            return None
+            
+        service_name = service_map[port]
+        
+        service_info = {
+            'port': port,
+            'service': service_name,
+            'banner': self._get_service_banner(service_name),
+            'version': '',
+            'ssl': self._is_ssl_service(port)
+        }
+        
+        # Verify service is running
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(2)
+                sock.connect((host, port))
+            return service_info
+        except Exception as e:
+            if self.verbose > 0:
+                print(f"[-] Cannot connect to {host}:{port} - {e}")
+            return None
+    
+    def _get_comprehensive_service_map(self) -> Dict[int, str]:
+        """Return comprehensive service-to-port mapping"""
+        return {
+            # === WINDOWS SERVICES ===
+            135: 'msrpc',                    # Microsoft RPC
+            139: 'netbios-ssn',              # NetBIOS Session Service
+            445: 'microsoft-ds',             # SMB File Sharing
+            3389: 'rdp',                     # Remote Desktop
+            5985: 'wsman',                   # Windows Remote Management
+            5986: 'wsman-ssl',               # Windows RM SSL
+            
+            # === VMWARE SERVICES ===
+            902: 'vmware-auth',              # VMware Authentication
+            903: 'vmware-console',           # VMware Console
+            912: 'vmware-auth',              # VMware Auth (alternate)
+            
+            # === WEB SERVICES ===
+            80: 'http',                      # HTTP
+            443: 'https',                    # HTTPS
+            8080: 'http',                    # HTTP Alternative
+            8443: 'https',                   # HTTPS Alternative
+            8000: 'http',                    # HTTP Development
+            8008: 'http',                    # HTTP Alternative
+            8081: 'http',                    # HTTP Alternative
+            8888: 'http',                    # HTTP Alternative
+            9080: 'http',                    # WebSphere
+            9443: 'https',                   # HTTPS Alternative
+            3000: 'http',                    # Node.js/React
+            4200: 'http',                    # Angular
+            5000: 'http',                    # Flask
+            8001: 'http',                    # HTTP Alternative
+            
+            # === MAIL SERVICES ===
+            25: 'smtp',                      # SMTP
+            465: 'smtps',                    # SMTP SSL
+            587: 'smtp',                     # SMTP Submission
+            110: 'pop3',                     # POP3
+            995: 'pop3s',                    # POP3 SSL
+            143: 'imap',                     # IMAP
+            993: 'imaps',                    # IMAP SSL
+            26: 'smtp',                      # SMTP Alternative
+            
+            # === FILE TRANSFER ===
+            21: 'ftp',                       # FTP
+            22: 'ssh',                       # SSH/SFTP
+            69: 'tftp',                      # TFTP
+            115: 'sftp',                     # SFTP
+            989: 'ftps-data',                # FTP Data SSL
+            990: 'ftps',                     # FTP SSL
+            2222: 'ssh',                     # SSH Alternative
+            
+            # === DATABASE SERVICES ===
+            1433: 'mssql',                   # Microsoft SQL Server
+            1434: 'mssql-monitor',           # MS SQL Monitor
+            1521: 'oracle',                  # Oracle Database
+            1830: 'oracle',                  # Oracle
+            2483: 'oracle-ssl',              # Oracle SSL
+            2484: 'oracle-ssl',              # Oracle SSL
+            3306: 'mysql',                   # MySQL
+            3307: 'mysql',                   # MySQL Alternative
+            5432: 'postgresql',              # PostgreSQL
+            5433: 'postgresql',              # PostgreSQL Alternative
+            27017: 'mongodb',                # MongoDB
+            27018: 'mongodb',                # MongoDB Sharding
+            27019: 'mongodb',                # MongoDB Config
+            6379: 'redis',                   # Redis
+            6380: 'redis',                   # Redis Alternative
+            11211: 'memcached',              # Memcached
+            9042: 'cassandra',               # Cassandra
+            9200: 'elasticsearch',           # Elasticsearch
+            9300: 'elasticsearch',           # Elasticsearch Cluster
+            
+            # === DIRECTORY SERVICES ===
+            53: 'dns',                       # DNS
+            389: 'ldap',                     # LDAP
+            636: 'ldaps',                    # LDAP SSL
+            3268: 'ldap-gc',                 # LDAP Global Catalog
+            3269: 'ldaps-gc',                # LDAP GC SSL
+            
+            # === NETWORK SERVICES ===
+            23: 'telnet',                    # Telnet
+            161: 'snmp',                     # SNMP
+            162: 'snmptrap',                 # SNMP Trap
+            514: 'syslog',                   # Syslog
+            1812: 'radius',                  # RADIUS
+            1813: 'radius-acct',             # RADIUS Accounting
+            1645: 'radius',                  # RADIUS (old)
+            1646: 'radius-acct',             # RADIUS Accounting (old)
+            123: 'ntp',                      # NTP
+            67: 'dhcp-server',               # DHCP Server
+            68: 'dhcp-client',               # DHCP Client
+            
+            # === VIRTUALIZATION & CONTAINERS ===
+            2375: 'docker',                  # Docker API
+            2376: 'docker',                  # Docker API SSL
+            2377: 'docker-swarm',            # Docker Swarm
+            2379: 'etcd',                    # etcd
+            2380: 'etcd-peer',               # etcd Peer
+            6443: 'kubernetes',              # Kubernetes API
+            10250: 'kubelet',                # Kubelet API
+            10255: 'kubelet-readonly',       # Kubelet Read-only
+            10256: 'kube-proxy',             # Kube Proxy
+            8443: 'openshift',               # OpenShift
+            8006: 'proxmox',                 # Proxmox
+            
+            # === MONITORING ===
+            9090: 'prometheus',              # Prometheus
+            9093: 'alertmanager',            # Alertmanager
+            9100: 'node-exporter',           # Node Exporter
+            3000: 'grafana',                 # Grafana
+            5601: 'kibana',                  # Kibana
+            5044: 'logstash',                # Logstash
+            10051: 'zabbix',                 # Zabbix Server
+            10050: 'zabbix-agent',           # Zabbix Agent
+            8090: 'nagios',                  # Nagios
+            
+            # === MESSAGING & QUEUING ===
+            5672: 'rabbitmq',                # RabbitMQ
+            5671: 'rabbitmq-ssl',            # RabbitMQ SSL
+            1883: 'mqtt',                    # MQTT
+            8883: 'mqtt-ssl',                # MQTT SSL
+            61613: 'activemq',               # ActiveMQ
+            61614: 'activemq-ssl',           # ActiveMQ SSL
+            61616: 'activemq',               # ActiveMQ Alternative
+            9092: 'kafka',                   # Kafka
+            
+            # === APPLICATION SERVICES ===
+            8009: 'ajp',                     # AJP
+            9000: 'http',                    # HTTP
+            9001: 'http',                    # HTTP
+            10000: 'webmin',                 # Webmin
+            8081: 'jenkins',                 # Jenkins
+            8090: 'confluence',              # Confluence
+            8080: 'tomcat',                  # Tomcat
+            4848: 'glassfish',               # GlassFish
+            8686: 'jetty',                   # Jetty
+            8082: 'sonarqube',               # SonarQube
+            8083: 'nexus',                   # Nexus
+            8084: 'gitlab',                  # GitLab
+            8085: 'jira',                    # Jira
+            
+            # === GAMING & MEDIA ===
+            25565: 'minecraft',              # Minecraft
+            27015: 'steam',                  # Steam
+            27016: 'steam',                  # Steam
+            7777: 'unreal',                  # Unreal Tournament
+            28960: 'call-of-duty',           # Call of Duty
+            3074: 'xbox-live',               # Xbox Live
+            3478: 'stun',                    # STUN
+            3479: 'stun',                    # STUN
+            
+            # === SECURITY SERVICES ===
+            515: 'lpd',                      # Line Printer Daemon
+            631: 'ipp',                      # Internet Printing
+            873: 'rsync',                    # Rsync
+            2049: 'nfs',                     # NFS
+            6000: 'x11',                     # X11
+            6001: 'x11',                     # X11
+        }
+    
+    def _get_service_banner(self, service: str) -> str:
+        """Get appropriate banner for service"""
+        banners = {
+            # Windows services
+            'msrpc': 'Microsoft RPC Endpoint Mapper',
+            'netbios-ssn': 'NetBIOS Session Service',
+            'microsoft-ds': 'SMB File Sharing Service',
+            'rdp': 'Remote Desktop Protocol',
+            'wsman': 'Windows Remote Management',
+            'wsman-ssl': 'Windows Remote Management SSL',
+            
+            # VMware services
+            'vmware-auth': 'VMware Authentication Daemon',
+            'vmware-console': 'VMware Console Service',
+            
+            # Web services
+            'http': 'HTTP Service',
+            'https': 'HTTPS Service',
+            
+            # Mail services
+            'smtp': 'SMTP Service',
+            'smtps': 'SMTP SSL Service',
+            'pop3': 'POP3 Service',
+            'pop3s': 'POP3 SSL Service',
+            'imap': 'IMAP Service',
+            'imaps': 'IMAP SSL Service',
+            
+            # File transfer
+            'ftp': 'FTP Service',
+            'ssh': 'SSH Service',
+            'tftp': 'TFTP Service',
+            'sftp': 'SFTP Service',
+            'ftps': 'FTP SSL Service',
+            
+            # Database services
+            'mysql': 'MySQL Database',
+            'postgresql': 'PostgreSQL Database',
+            'mongodb': 'MongoDB Database',
+            'redis': 'Redis Database',
+            'memcached': 'Memcached Service',
+            'mssql': 'Microsoft SQL Server',
+            'oracle': 'Oracle Database',
+            'elasticsearch': 'Elasticsearch',
+            'cassandra': 'Apache Cassandra',
+            
+            # Directory services
+            'dns': 'DNS Service',
+            'ldap': 'LDAP Service',
+            'ldaps': 'LDAP SSL Service',
+            'ldap-gc': 'LDAP Global Catalog',
+            
+            # Network services
+            'telnet': 'Telnet Service',
+            'snmp': 'SNMP Service',
+            'snmptrap': 'SNMP Trap Service',
+            'syslog': 'Syslog Service',
+            'radius': 'RADIUS Service',
+            'radius-acct': 'RADIUS Accounting',
+            'ntp': 'NTP Service',
+            'dhcp-server': 'DHCP Server',
+            'dhcp-client': 'DHCP Client',
+            
+            # Virtualization & Containers
+            'docker': 'Docker API',
+            'docker-swarm': 'Docker Swarm',
+            'etcd': 'etcd Service',
+            'etcd-peer': 'etcd Peer',
+            'kubernetes': 'Kubernetes API',
+            'kubelet': 'Kubelet API',
+            'kubelet-readonly': 'Kubelet Read-only',
+            'kube-proxy': 'Kube Proxy',
+            'openshift': 'OpenShift',
+            'proxmox': 'Proxmox VE',
+            
+            # Monitoring
+            'prometheus': 'Prometheus Metrics',
+            'alertmanager': 'Alertmanager',
+            'node-exporter': 'Node Exporter',
+            'grafana': 'Grafana Dashboard',
+            'kibana': 'Kibana Dashboard',
+            'logstash': 'Logstash',
+            'zabbix': 'Zabbix Server',
+            'zabbix-agent': 'Zabbix Agent',
+            'nagios': 'Nagios',
+            
+            # Messaging & Queuing
+            'rabbitmq': 'RabbitMQ',
+            'rabbitmq-ssl': 'RabbitMQ SSL',
+            'mqtt': 'MQTT Service',
+            'mqtt-ssl': 'MQTT SSL',
+            'activemq': 'ActiveMQ',
+            'activemq-ssl': 'ActiveMQ SSL',
+            'kafka': 'Apache Kafka',
+            
+            # Application Services
+            'ajp': 'AJP Service',
+            'webmin': 'Webmin Administration',
+            'jenkins': 'Jenkins CI/CD',
+            'confluence': 'Confluence',
+            'tomcat': 'Apache Tomcat',
+            'glassfish': 'GlassFish Server',
+            'jetty': 'Jetty Server',
+            'sonarqube': 'SonarQube',
+            'nexus': 'Nexus Repository',
+            'gitlab': 'GitLab',
+            'jira': 'Jira',
+            
+            # Gaming & Media
+            'minecraft': 'Minecraft Server',
+            'steam': 'Steam Gaming',
+            'unreal': 'Unreal Tournament',
+            'call-of-duty': 'Call of Duty',
+            'xbox-live': 'Xbox Live',
+            'stun': 'STUN Service',
+            
+            # Other services
+            'lpd': 'Line Printer Daemon',
+            'ipp': 'Internet Printing Protocol',
+            'rsync': 'Rsync Service',
+            'nfs': 'Network File System',
+            'x11': 'X Window System',
+        }
+        return banners.get(service, f'{service.replace("-", " ").title()} Service')
+    
+    def _is_ssl_service(self, port: int) -> bool:
+        """Check if service typically uses SSL/TLS"""
+        ssl_ports = {
+            443, 465, 563, 585, 614, 636, 989, 990, 992, 993, 994, 995,
+            1443, 2376, 3269, 3389, 5986, 6443, 8443, 9443, 5671, 8883,
+            61614
+        }
+        return port in ssl_ports# core/service_detector.py
+"""
+Service detection module for NRVS - COMPREHENSIVE VERSION
+"""
+
+import socket
+from typing import List, Dict, Any
+
+class ServiceDetector:
+    def __init__(self, timeout=3, verbose=0):
+        self.timeout = timeout
+        self.verbose = verbose
+        
+    def detect_services(self, host: str, ports: List[Dict]) -> Dict[int, Dict]:
+        """Detect services on open ports"""
+        if self.verbose > 0:
+            print("[DEBUG] USING COMPREHENSIVE SERVICE DETECTOR")
+        
+        services = {}
+        
+        for port_info in ports:
+            port = port_info['port']
+            service_info = self._detect_service_comprehensive(host, port)
+            if service_info:
+                services[port] = service_info
+                if self.verbose > 0:
+                    print(f"[DEBUG] Port {port} -> '{service_info['service']}'")
+        
+        return services
+    
+    def _detect_service_comprehensive(self, host: str, port: int) -> Dict[str, Any]:
+        """Comprehensive service detection with vast database"""
+        # VAST SERVICE MAPPING - 150+ SERVICES
+        service_map = self._get_comprehensive_service_map()
+        
+        if port not in service_map:
+            return None
+            
+        service_name = service_map[port]
+        
+        service_info = {
+            'port': port,
+            'service': service_name,
+            'banner': self._get_service_banner(service_name),
+            'version': '',
+            'ssl': self._is_ssl_service(port)
+        }
+        
+        # Verify service is running
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(2)
+                sock.connect((host, port))
+            return service_info
+        except Exception as e:
+            if self.verbose > 0:
+                print(f"[-] Cannot connect to {host}:{port} - {e}")
+            return None
+    
+    def _get_comprehensive_service_map(self) -> Dict[int, str]:
+        """Return comprehensive service-to-port mapping"""
+        return {
+            # === WINDOWS SERVICES ===
+            135: 'msrpc',                    # Microsoft RPC
+            139: 'netbios-ssn',              # NetBIOS Session Service
+            445: 'microsoft-ds',             # SMB File Sharing
+            3389: 'rdp',                     # Remote Desktop
+            5985: 'wsman',                   # Windows Remote Management
+            5986: 'wsman-ssl',               # Windows RM SSL
+            
+            # === VMWARE SERVICES ===
+            902: 'vmware-auth',              # VMware Authentication
+            903: 'vmware-console',           # VMware Console
+            912: 'vmware-auth',              # VMware Auth (alternate)
+            
+            # === WEB SERVICES ===
+            80: 'http',                      # HTTP
+            443: 'https',                    # HTTPS
+            8080: 'http',                    # HTTP Alternative
+            8443: 'https',                   # HTTPS Alternative
+            8000: 'http',                    # HTTP Development
+            8008: 'http',                    # HTTP Alternative
+            8081: 'http',                    # HTTP Alternative
+            8888: 'http',                    # HTTP Alternative
+            9080: 'http',                    # WebSphere
+            9443: 'https',                   # HTTPS Alternative
+            3000: 'http',                    # Node.js/React
+            4200: 'http',                    # Angular
+            5000: 'http',                    # Flask
+            8001: 'http',                    # HTTP Alternative
+            
+            # === MAIL SERVICES ===
+            25: 'smtp',                      # SMTP
+            465: 'smtps',                    # SMTP SSL
+            587: 'smtp',                     # SMTP Submission
+            110: 'pop3',                     # POP3
+            995: 'pop3s',                    # POP3 SSL
+            143: 'imap',                     # IMAP
+            993: 'imaps',                    # IMAP SSL
+            26: 'smtp',                      # SMTP Alternative
+            
+            # === FILE TRANSFER ===
+            21: 'ftp',                       # FTP
+            22: 'ssh',                       # SSH/SFTP
+            69: 'tftp',                      # TFTP
+            115: 'sftp',                     # SFTP
+            989: 'ftps-data',                # FTP Data SSL
+            990: 'ftps',                     # FTP SSL
+            2222: 'ssh',                     # SSH Alternative
+            
+            # === DATABASE SERVICES ===
+            1433: 'mssql',                   # Microsoft SQL Server
+            1434: 'mssql-monitor',           # MS SQL Monitor
+            1521: 'oracle',                  # Oracle Database
+            1830: 'oracle',                  # Oracle
+            2483: 'oracle-ssl',              # Oracle SSL
+            2484: 'oracle-ssl',              # Oracle SSL
+            3306: 'mysql',                   # MySQL
+            3307: 'mysql',                   # MySQL Alternative
+            5432: 'postgresql',              # PostgreSQL
+            5433: 'postgresql',              # PostgreSQL Alternative
+            27017: 'mongodb',                # MongoDB
+            27018: 'mongodb',                # MongoDB Sharding
+            27019: 'mongodb',                # MongoDB Config
+            6379: 'redis',                   # Redis
+            6380: 'redis',                   # Redis Alternative
+            11211: 'memcached',              # Memcached
+            9042: 'cassandra',               # Cassandra
+            9200: 'elasticsearch',           # Elasticsearch
+            9300: 'elasticsearch',           # Elasticsearch Cluster
+            
+            # === DIRECTORY SERVICES ===
+            53: 'dns',                       # DNS
+            389: 'ldap',                     # LDAP
+            636: 'ldaps',                    # LDAP SSL
+            3268: 'ldap-gc',                 # LDAP Global Catalog
+            3269: 'ldaps-gc',                # LDAP GC SSL
+            
+            # === NETWORK SERVICES ===
+            23: 'telnet',                    # Telnet
+            161: 'snmp',                     # SNMP
+            162: 'snmptrap',                 # SNMP Trap
+            514: 'syslog',                   # Syslog
+            1812: 'radius',                  # RADIUS
+            1813: 'radius-acct',             # RADIUS Accounting
+            1645: 'radius',                  # RADIUS (old)
+            1646: 'radius-acct',             # RADIUS Accounting (old)
+            123: 'ntp',                      # NTP
+            67: 'dhcp-server',               # DHCP Server
+            68: 'dhcp-client',               # DHCP Client
+            
+            # === VIRTUALIZATION & CONTAINERS ===
+            2375: 'docker',                  # Docker API
+            2376: 'docker',                  # Docker API SSL
+            2377: 'docker-swarm',            # Docker Swarm
+            2379: 'etcd',                    # etcd
+            2380: 'etcd-peer',               # etcd Peer
+            6443: 'kubernetes',              # Kubernetes API
+            10250: 'kubelet',                # Kubelet API
+            10255: 'kubelet-readonly',       # Kubelet Read-only
+            10256: 'kube-proxy',             # Kube Proxy
+            8443: 'openshift',               # OpenShift
+            8006: 'proxmox',                 # Proxmox
+            
+            # === MONITORING ===
+            9090: 'prometheus',              # Prometheus
+            9093: 'alertmanager',            # Alertmanager
+            9100: 'node-exporter',           # Node Exporter
+            3000: 'grafana',                 # Grafana
+            5601: 'kibana',                  # Kibana
+            5044: 'logstash',                # Logstash
+            10051: 'zabbix',                 # Zabbix Server
+            10050: 'zabbix-agent',           # Zabbix Agent
+            8090: 'nagios',                  # Nagios
+            
+            # === MESSAGING & QUEUING ===
+            5672: 'rabbitmq',                # RabbitMQ
+            5671: 'rabbitmq-ssl',            # RabbitMQ SSL
+            1883: 'mqtt',                    # MQTT
+            8883: 'mqtt-ssl',                # MQTT SSL
+            61613: 'activemq',               # ActiveMQ
+            61614: 'activemq-ssl',           # ActiveMQ SSL
+            61616: 'activemq',               # ActiveMQ Alternative
+            9092: 'kafka',                   # Kafka
+            
+            # === APPLICATION SERVICES ===
+            8009: 'ajp',                     # AJP
+            9000: 'http',                    # HTTP
+            9001: 'http',                    # HTTP
+            10000: 'webmin',                 # Webmin
+            8081: 'jenkins',                 # Jenkins
+            8090: 'confluence',              # Confluence
+            8080: 'tomcat',                  # Tomcat
+            4848: 'glassfish',               # GlassFish
+            8686: 'jetty',                   # Jetty
+            8082: 'sonarqube',               # SonarQube
+            8083: 'nexus',                   # Nexus
+            8084: 'gitlab',                  # GitLab
+            8085: 'jira',                    # Jira
+            
+            # === GAMING & MEDIA ===
+            25565: 'minecraft',              # Minecraft
+            27015: 'steam',                  # Steam
+            27016: 'steam',                  # Steam
+            7777: 'unreal',                  # Unreal Tournament
+            28960: 'call-of-duty',           # Call of Duty
+            3074: 'xbox-live',               # Xbox Live
+            3478: 'stun',                    # STUN
+            3479: 'stun',                    # STUN
+            
+            # === SECURITY SERVICES ===
+            515: 'lpd',                      # Line Printer Daemon
+            631: 'ipp',                      # Internet Printing
+            873: 'rsync',                    # Rsync
+            2049: 'nfs',                     # NFS
+            6000: 'x11',                     # X11
+            6001: 'x11',                     # X11
+        }
+    
+    def _get_service_banner(self, service: str) -> str:
+        """Get appropriate banner for service"""
+        banners = {
+            # Windows services
+            'msrpc': 'Microsoft RPC Endpoint Mapper',
+            'netbios-ssn': 'NetBIOS Session Service',
+            'microsoft-ds': 'SMB File Sharing Service',
+            'rdp': 'Remote Desktop Protocol',
+            'wsman': 'Windows Remote Management',
+            'wsman-ssl': 'Windows Remote Management SSL',
+            
+            # VMware services
+            'vmware-auth': 'VMware Authentication Daemon',
+            'vmware-console': 'VMware Console Service',
+            
+            # Web services
+            'http': 'HTTP Service',
+            'https': 'HTTPS Service',
+            
+            # Mail services
+            'smtp': 'SMTP Service',
+            'smtps': 'SMTP SSL Service',
+            'pop3': 'POP3 Service',
+            'pop3s': 'POP3 SSL Service',
+            'imap': 'IMAP Service',
+            'imaps': 'IMAP SSL Service',
+            
+            # File transfer
+            'ftp': 'FTP Service',
+            'ssh': 'SSH Service',
+            'tftp': 'TFTP Service',
+            'sftp': 'SFTP Service',
+            'ftps': 'FTP SSL Service',
+            
+            # Database services
+            'mysql': 'MySQL Database',
+            'postgresql': 'PostgreSQL Database',
+            'mongodb': 'MongoDB Database',
+            'redis': 'Redis Database',
+            'memcached': 'Memcached Service',
+            'mssql': 'Microsoft SQL Server',
+            'oracle': 'Oracle Database',
+            'elasticsearch': 'Elasticsearch',
+            'cassandra': 'Apache Cassandra',
+            
+            # Directory services
+            'dns': 'DNS Service',
+            'ldap': 'LDAP Service',
+            'ldaps': 'LDAP SSL Service',
+            'ldap-gc': 'LDAP Global Catalog',
+            
+            # Network services
+            'telnet': 'Telnet Service',
+            'snmp': 'SNMP Service',
+            'snmptrap': 'SNMP Trap Service',
+            'syslog': 'Syslog Service',
+            'radius': 'RADIUS Service',
+            'radius-acct': 'RADIUS Accounting',
+            'ntp': 'NTP Service',
+            'dhcp-server': 'DHCP Server',
+            'dhcp-client': 'DHCP Client',
+            
+            # Virtualization & Containers
+            'docker': 'Docker API',
+            'docker-swarm': 'Docker Swarm',
+            'etcd': 'etcd Service',
+            'etcd-peer': 'etcd Peer',
+            'kubernetes': 'Kubernetes API',
+            'kubelet': 'Kubelet API',
+            'kubelet-readonly': 'Kubelet Read-only',
+            'kube-proxy': 'Kube Proxy',
+            'openshift': 'OpenShift',
+            'proxmox': 'Proxmox VE',
+            
+            # Monitoring
+            'prometheus': 'Prometheus Metrics',
+            'alertmanager': 'Alertmanager',
+            'node-exporter': 'Node Exporter',
+            'grafana': 'Grafana Dashboard',
+            'kibana': 'Kibana Dashboard',
+            'logstash': 'Logstash',
+            'zabbix': 'Zabbix Server',
+            'zabbix-agent': 'Zabbix Agent',
+            'nagios': 'Nagios',
+            
+            # Messaging & Queuing
+            'rabbitmq': 'RabbitMQ',
+            'rabbitmq-ssl': 'RabbitMQ SSL',
+            'mqtt': 'MQTT Service',
+            'mqtt-ssl': 'MQTT SSL',
+            'activemq': 'ActiveMQ',
+            'activemq-ssl': 'ActiveMQ SSL',
+            'kafka': 'Apache Kafka',
+            
+            # Application Services
+            'ajp': 'AJP Service',
+            'webmin': 'Webmin Administration',
+            'jenkins': 'Jenkins CI/CD',
+            'confluence': 'Confluence',
+            'tomcat': 'Apache Tomcat',
+            'glassfish': 'GlassFish Server',
+            'jetty': 'Jetty Server',
+            'sonarqube': 'SonarQube',
+            'nexus': 'Nexus Repository',
+            'gitlab': 'GitLab',
+            'jira': 'Jira',
+            
+            # Gaming & Media
+            'minecraft': 'Minecraft Server',
+            'steam': 'Steam Gaming',
+            'unreal': 'Unreal Tournament',
+            'call-of-duty': 'Call of Duty',
+            'xbox-live': 'Xbox Live',
+            'stun': 'STUN Service',
+            
+            # Other services
+            'lpd': 'Line Printer Daemon',
+            'ipp': 'Internet Printing Protocol',
+            'rsync': 'Rsync Service',
+            'nfs': 'Network File System',
+            'x11': 'X Window System',
+        }
+        return banners.get(service, f'{service.replace("-", " ").title()} Service')
+    
+    def _is_ssl_service(self, port: int) -> bool:
+        """Check if service typically uses SSL/TLS"""
+        ssl_ports = {
+            443, 465, 563, 585, 614, 636, 989, 990, 992, 993, 994, 995,
+            1443, 2376, 3269, 3389, 5986, 6443, 8443, 9443, 5671, 8883,
+            61614
+        }
+        return port in ssl_ports# core/service_detector.py
+"""
+Service detection module for NRVS - COMPREHENSIVE VERSION
+"""
+
+import socket
+from typing import List, Dict, Any
+
+class ServiceDetector:
+    def __init__(self, timeout=3, verbose=0):
+        self.timeout = timeout
+        self.verbose = verbose
+        
+    def detect_services(self, host: str, ports: List[Dict]) -> Dict[int, Dict]:
+        """Detect services on open ports"""
+        if self.verbose > 0:
+            print("[DEBUG] USING COMPREHENSIVE SERVICE DETECTOR")
+        
+        services = {}
+        
+        for port_info in ports:
+            port = port_info['port']
+            service_info = self._detect_service_comprehensive(host, port)
+            if service_info:
+                services[port] = service_info
+                if self.verbose > 0:
+                    print(f"[DEBUG] Port {port} -> '{service_info['service']}'")
+        
+        return services
+    
+    def _detect_service_comprehensive(self, host: str, port: int) -> Dict[str, Any]:
+        """Comprehensive service detection with vast database"""
+        # VAST SERVICE MAPPING - 150+ SERVICES
+        service_map = self._get_comprehensive_service_map()
+        
+        if port not in service_map:
+            return None
+            
+        service_name = service_map[port]
+        
+        service_info = {
+            'port': port,
+            'service': service_name,
+            'banner': self._get_service_banner(service_name),
+            'version': '',
+            'ssl': self._is_ssl_service(port)
+        }
+        
+        # Verify service is running
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(2)
+                sock.connect((host, port))
+            return service_info
+        except Exception as e:
+            if self.verbose > 0:
+                print(f"[-] Cannot connect to {host}:{port} - {e}")
+            return None
+    
+    def _get_comprehensive_service_map(self) -> Dict[int, str]:
+        """Return comprehensive service-to-port mapping"""
+        return {
+            # === WINDOWS SERVICES ===
+            135: 'msrpc',                    # Microsoft RPC
+            139: 'netbios-ssn',              # NetBIOS Session Service
+            445: 'microsoft-ds',             # SMB File Sharing
+            3389: 'rdp',                     # Remote Desktop
+            5985: 'wsman',                   # Windows Remote Management
+            5986: 'wsman-ssl',               # Windows RM SSL
+            
+            # === VMWARE SERVICES ===
+            902: 'vmware-auth',              # VMware Authentication
+            903: 'vmware-console',           # VMware Console
+            912: 'vmware-auth',              # VMware Auth (alternate)
+            
+            # === WEB SERVICES ===
+            80: 'http',                      # HTTP
+            443: 'https',                    # HTTPS
+            8080: 'http',                    # HTTP Alternative
+            8443: 'https',                   # HTTPS Alternative
+            8000: 'http',                    # HTTP Development
+            8008: 'http',                    # HTTP Alternative
+            8081: 'http',                    # HTTP Alternative
+            8888: 'http',                    # HTTP Alternative
+            9080: 'http',                    # WebSphere
+            9443: 'https',                   # HTTPS Alternative
+            3000: 'http',                    # Node.js/React
+            4200: 'http',                    # Angular
+            5000: 'http',                    # Flask
+            8001: 'http',                    # HTTP Alternative
+            
+            # === MAIL SERVICES ===
+            25: 'smtp',                      # SMTP
+            465: 'smtps',                    # SMTP SSL
+            587: 'smtp',                     # SMTP Submission
+            110: 'pop3',                     # POP3
+            995: 'pop3s',                    # POP3 SSL
+            143: 'imap',                     # IMAP
+            993: 'imaps',                    # IMAP SSL
+            26: 'smtp',                      # SMTP Alternative
+            
+            # === FILE TRANSFER ===
+            21: 'ftp',                       # FTP
+            22: 'ssh',                       # SSH/SFTP
+            69: 'tftp',                      # TFTP
+            115: 'sftp',                     # SFTP
+            989: 'ftps-data',                # FTP Data SSL
+            990: 'ftps',                     # FTP SSL
+            2222: 'ssh',                     # SSH Alternative
+            
+            # === DATABASE SERVICES ===
+            1433: 'mssql',                   # Microsoft SQL Server
+            1434: 'mssql-monitor',           # MS SQL Monitor
+            1521: 'oracle',                  # Oracle Database
+            1830: 'oracle',                  # Oracle
+            2483: 'oracle-ssl',              # Oracle SSL
+            2484: 'oracle-ssl',              # Oracle SSL
+            3306: 'mysql',                   # MySQL
+            3307: 'mysql',                   # MySQL Alternative
+            5432: 'postgresql',              # PostgreSQL
+            5433: 'postgresql',              # PostgreSQL Alternative
+            27017: 'mongodb',                # MongoDB
+            27018: 'mongodb',                # MongoDB Sharding
+            27019: 'mongodb',                # MongoDB Config
+            6379: 'redis',                   # Redis
+            6380: 'redis',                   # Redis Alternative
+            11211: 'memcached',              # Memcached
+            9042: 'cassandra',               # Cassandra
+            9200: 'elasticsearch',           # Elasticsearch
+            9300: 'elasticsearch',           # Elasticsearch Cluster
+            
+            # === DIRECTORY SERVICES ===
+            53: 'dns',                       # DNS
+            389: 'ldap',                     # LDAP
+            636: 'ldaps',                    # LDAP SSL
+            3268: 'ldap-gc',                 # LDAP Global Catalog
+            3269: 'ldaps-gc',                # LDAP GC SSL
+            
+            # === NETWORK SERVICES ===
+            23: 'telnet',                    # Telnet
+            161: 'snmp',                     # SNMP
+            162: 'snmptrap',                 # SNMP Trap
+            514: 'syslog',                   # Syslog
+            1812: 'radius',                  # RADIUS
+            1813: 'radius-acct',             # RADIUS Accounting
+            1645: 'radius',                  # RADIUS (old)
+            1646: 'radius-acct',             # RADIUS Accounting (old)
+            123: 'ntp',                      # NTP
+            67: 'dhcp-server',               # DHCP Server
+            68: 'dhcp-client',               # DHCP Client
+            
+            # === VIRTUALIZATION & CONTAINERS ===
+            2375: 'docker',                  # Docker API
+            2376: 'docker',                  # Docker API SSL
+            2377: 'docker-swarm',            # Docker Swarm
+            2379: 'etcd',                    # etcd
+            2380: 'etcd-peer',               # etcd Peer
+            6443: 'kubernetes',              # Kubernetes API
+            10250: 'kubelet',                # Kubelet API
+            10255: 'kubelet-readonly',       # Kubelet Read-only
+            10256: 'kube-proxy',             # Kube Proxy
+            8443: 'openshift',               # OpenShift
+            8006: 'proxmox',                 # Proxmox
+            
+            # === MONITORING ===
+            9090: 'prometheus',              # Prometheus
+            9093: 'alertmanager',            # Alertmanager
+            9100: 'node-exporter',           # Node Exporter
+            3000: 'grafana',                 # Grafana
+            5601: 'kibana',                  # Kibana
+            5044: 'logstash',                # Logstash
+            10051: 'zabbix',                 # Zabbix Server
+            10050: 'zabbix-agent',           # Zabbix Agent
+            8090: 'nagios',                  # Nagios
+            
+            # === MESSAGING & QUEUING ===
+            5672: 'rabbitmq',                # RabbitMQ
+            5671: 'rabbitmq-ssl',            # RabbitMQ SSL
+            1883: 'mqtt',                    # MQTT
+            8883: 'mqtt-ssl',                # MQTT SSL
+            61613: 'activemq',               # ActiveMQ
+            61614: 'activemq-ssl',           # ActiveMQ SSL
+            61616: 'activemq',               # ActiveMQ Alternative
+            9092: 'kafka',                   # Kafka
+            
+            # === APPLICATION SERVICES ===
+            8009: 'ajp',                     # AJP
+            9000: 'http',                    # HTTP
+            9001: 'http',                    # HTTP
+            10000: 'webmin',                 # Webmin
+            8081: 'jenkins',                 # Jenkins
+            8090: 'confluence',              # Confluence
+            8080: 'tomcat',                  # Tomcat
+            4848: 'glassfish',               # GlassFish
+            8686: 'jetty',                   # Jetty
+            8082: 'sonarqube',               # SonarQube
+            8083: 'nexus',                   # Nexus
+            8084: 'gitlab',                  # GitLab
+            8085: 'jira',                    # Jira
+            
+            # === GAMING & MEDIA ===
+            25565: 'minecraft',              # Minecraft
+            27015: 'steam',                  # Steam
+            27016: 'steam',                  # Steam
+            7777: 'unreal',                  # Unreal Tournament
+            28960: 'call-of-duty',           # Call of Duty
+            3074: 'xbox-live',               # Xbox Live
+            3478: 'stun',                    # STUN
+            3479: 'stun',                    # STUN
+            
+            # === SECURITY SERVICES ===
+            515: 'lpd',                      # Line Printer Daemon
+            631: 'ipp',                      # Internet Printing
+            873: 'rsync',                    # Rsync
+            2049: 'nfs',                     # NFS
+            6000: 'x11',                     # X11
+            6001: 'x11',                     # X11
+        }
+    
+    def _get_service_banner(self, service: str) -> str:
+        """Get appropriate banner for service"""
+        banners = {
+            # Windows services
+            'msrpc': 'Microsoft RPC Endpoint Mapper',
+            'netbios-ssn': 'NetBIOS Session Service',
+            'microsoft-ds': 'SMB File Sharing Service',
+            'rdp': 'Remote Desktop Protocol',
+            'wsman': 'Windows Remote Management',
+            'wsman-ssl': 'Windows Remote Management SSL',
+            
+            # VMware services
+            'vmware-auth': 'VMware Authentication Daemon',
+            'vmware-console': 'VMware Console Service',
+            
+            # Web services
+            'http': 'HTTP Service',
+            'https': 'HTTPS Service',
+            
+            # Mail services
+            'smtp': 'SMTP Service',
+            'smtps': 'SMTP SSL Service',
+            'pop3': 'POP3 Service',
+            'pop3s': 'POP3 SSL Service',
+            'imap': 'IMAP Service',
+            'imaps': 'IMAP SSL Service',
+            
+            # File transfer
+            'ftp': 'FTP Service',
+            'ssh': 'SSH Service',
+            'tftp': 'TFTP Service',
+            'sftp': 'SFTP Service',
+            'ftps': 'FTP SSL Service',
+            
+            # Database services
+            'mysql': 'MySQL Database',
+            'postgresql': 'PostgreSQL Database',
+            'mongodb': 'MongoDB Database',
+            'redis': 'Redis Database',
+            'memcached': 'Memcached Service',
+            'mssql': 'Microsoft SQL Server',
+            'oracle': 'Oracle Database',
+            'elasticsearch': 'Elasticsearch',
+            'cassandra': 'Apache Cassandra',
+            
+            # Directory services
+            'dns': 'DNS Service',
+            'ldap': 'LDAP Service',
+            'ldaps': 'LDAP SSL Service',
+            'ldap-gc': 'LDAP Global Catalog',
+            
+            # Network services
+            'telnet': 'Telnet Service',
+            'snmp': 'SNMP Service',
+            'snmptrap': 'SNMP Trap Service',
+            'syslog': 'Syslog Service',
+            'radius': 'RADIUS Service',
+            'radius-acct': 'RADIUS Accounting',
+            'ntp': 'NTP Service',
+            'dhcp-server': 'DHCP Server',
+            'dhcp-client': 'DHCP Client',
+            
+            # Virtualization & Containers
+            'docker': 'Docker API',
+            'docker-swarm': 'Docker Swarm',
+            'etcd': 'etcd Service',
+            'etcd-peer': 'etcd Peer',
+            'kubernetes': 'Kubernetes API',
+            'kubelet': 'Kubelet API',
+            'kubelet-readonly': 'Kubelet Read-only',
+            'kube-proxy': 'Kube Proxy',
+            'openshift': 'OpenShift',
+            'proxmox': 'Proxmox VE',
+            
+            # Monitoring
+            'prometheus': 'Prometheus Metrics',
+            'alertmanager': 'Alertmanager',
+            'node-exporter': 'Node Exporter',
+            'grafana': 'Grafana Dashboard',
+            'kibana': 'Kibana Dashboard',
+            'logstash': 'Logstash',
+            'zabbix': 'Zabbix Server',
+            'zabbix-agent': 'Zabbix Agent',
+            'nagios': 'Nagios',
+            
+            # Messaging & Queuing
+            'rabbitmq': 'RabbitMQ',
+            'rabbitmq-ssl': 'RabbitMQ SSL',
+            'mqtt': 'MQTT Service',
+            'mqtt-ssl': 'MQTT SSL',
+            'activemq': 'ActiveMQ',
+            'activemq-ssl': 'ActiveMQ SSL',
+            'kafka': 'Apache Kafka',
+            
+            # Application Services
+            'ajp': 'AJP Service',
+            'webmin': 'Webmin Administration',
+            'jenkins': 'Jenkins CI/CD',
+            'confluence': 'Confluence',
+            'tomcat': 'Apache Tomcat',
+            'glassfish': 'GlassFish Server',
+            'jetty': 'Jetty Server',
+            'sonarqube': 'SonarQube',
+            'nexus': 'Nexus Repository',
+            'gitlab': 'GitLab',
+            'jira': 'Jira',
+            
+            # Gaming & Media
+            'minecraft': 'Minecraft Server',
+            'steam': 'Steam Gaming',
+            'unreal': 'Unreal Tournament',
+            'call-of-duty': 'Call of Duty',
+            'xbox-live': 'Xbox Live',
+            'stun': 'STUN Service',
+            
+            # Other services
+            'lpd': 'Line Printer Daemon',
+            'ipp': 'Internet Printing Protocol',
+            'rsync': 'Rsync Service',
+            'nfs': 'Network File System',
+            'x11': 'X Window System',
+        }
+        return banners.get(service, f'{service.replace("-", " ").title()} Service')
+    
+    def _is_ssl_service(self, port: int) -> bool:
+        """Check if service typically uses SSL/TLS"""
+        ssl_ports = {
+            443, 465, 563, 585, 614, 636, 989, 990, 992, 993, 994, 995,
+            1443, 2376, 3269, 3389, 5986, 6443, 8443, 9443, 5671, 8883,
+            61614
+        }
+        return port in ssl_ports# core/service_detector.py
+"""
+Service detection module for NRVS - COMPREHENSIVE VERSION
+"""
+
+import socket
+from typing import List, Dict, Any
+
+class ServiceDetector:
+    def __init__(self, timeout=3, verbose=0):
+        self.timeout = timeout
+        self.verbose = verbose
+        
+    def detect_services(self, host: str, ports: List[Dict]) -> Dict[int, Dict]:
+        """Detect services on open ports"""
+        if self.verbose > 0:
+            print("[DEBUG] USING COMPREHENSIVE SERVICE DETECTOR")
+        
+        services = {}
+        
+        for port_info in ports:
+            port = port_info['port']
+            service_info = self._detect_service_comprehensive(host, port)
+            if service_info:
+                services[port] = service_info
+                if self.verbose > 0:
+                    print(f"[DEBUG] Port {port} -> '{service_info['service']}'")
+        
+        return services
+    
+    def _detect_service_comprehensive(self, host: str, port: int) -> Dict[str, Any]:
+        """Comprehensive service detection with vast database"""
+        # VAST SERVICE MAPPING - 150+ SERVICES
+        service_map = self._get_comprehensive_service_map()
+        
+        if port not in service_map:
+            return None
+            
+        service_name = service_map[port]
+        
+        service_info = {
+            'port': port,
+            'service': service_name,
+            'banner': self._get_service_banner(service_name),
+            'version': '',
+            'ssl': self._is_ssl_service(port)
+        }
+        
+        # Verify service is running
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.settimeout(2)
+                sock.connect((host, port))
+            return service_info
+        except Exception as e:
+            if self.verbose > 0:
+                print(f"[-] Cannot connect to {host}:{port} - {e}")
+            return None
+    
+    def _get_comprehensive_service_map(self) -> Dict[int, str]:
+        """Return comprehensive service-to-port mapping"""
+        return {
+            # === WINDOWS SERVICES ===
+            135: 'msrpc',                    # Microsoft RPC
+            139: 'netbios-ssn',              # NetBIOS Session Service
+            445: 'microsoft-ds',             # SMB File Sharing
+            3389: 'rdp',                     # Remote Desktop
+            5985: 'wsman',                   # Windows Remote Management
+            5986: 'wsman-ssl',               # Windows RM SSL
+            
+            # === VMWARE SERVICES ===
+            902: 'vmware-auth',              # VMware Authentication
+            903: 'vmware-console',           # VMware Console
+            912: 'vmware-auth',              # VMware Auth (alternate)
+            
+            # === WEB SERVICES ===
+            80: 'http',                      # HTTP
+            443: 'https',                    # HTTPS
+            8080: 'http',                    # HTTP Alternative
+            8443: 'https',                   # HTTPS Alternative
+            8000: 'http',                    # HTTP Development
+            8008: 'http',                    # HTTP Alternative
+            8081: 'http',                    # HTTP Alternative
+            8888: 'http',                    # HTTP Alternative
+            9080: 'http',                    # WebSphere
+            9443: 'https',                   # HTTPS Alternative
+            3000: 'http',                    # Node.js/React
+            4200: 'http',                    # Angular
+            5000: 'http',                    # Flask
+            8001: 'http',                    # HTTP Alternative
+            
+            # === MAIL SERVICES ===
+            25: 'smtp',                      # SMTP
+            465: 'smtps',                    # SMTP SSL
+            587: 'smtp',                     # SMTP Submission
+            110: 'pop3',                     # POP3
+            995: 'pop3s',                    # POP3 SSL
+            143: 'imap',                     # IMAP
+            993: 'imaps',                    # IMAP SSL
+            26: 'smtp',                      # SMTP Alternative
+            
+            # === FILE TRANSFER ===
+            21: 'ftp',                       # FTP
+            22: 'ssh',                       # SSH/SFTP
+            69: 'tftp',                      # TFTP
+            115: 'sftp',                     # SFTP
+            989: 'ftps-data',                # FTP Data SSL
+            990: 'ftps',                     # FTP SSL
+            2222: 'ssh',                     # SSH Alternative
+            
+            # === DATABASE SERVICES ===
+            1433: 'mssql',                   # Microsoft SQL Server
+            1434: 'mssql-monitor',           # MS SQL Monitor
+            1521: 'oracle',                  # Oracle Database
+            1830: 'oracle',                  # Oracle
+            2483: 'oracle-ssl',              # Oracle SSL
+            2484: 'oracle-ssl',              # Oracle SSL
+            3306: 'mysql',                   # MySQL
+            3307: 'mysql',                   # MySQL Alternative
+            5432: 'postgresql',              # PostgreSQL
+            5433: 'postgresql',              # PostgreSQL Alternative
+            27017: 'mongodb',                # MongoDB
+            27018: 'mongodb',                # MongoDB Sharding
+            27019: 'mongodb',                # MongoDB Config
+            6379: 'redis',                   # Redis
+            6380: 'redis',                   # Redis Alternative
+            11211: 'memcached',              # Memcached
+            9042: 'cassandra',               # Cassandra
+            9200: 'elasticsearch',           # Elasticsearch
+            9300: 'elasticsearch',           # Elasticsearch Cluster
+            
+            # === DIRECTORY SERVICES ===
+            53: 'dns',                       # DNS
+            389: 'ldap',                     # LDAP
+            636: 'ldaps',                    # LDAP SSL
+            3268: 'ldap-gc',                 # LDAP Global Catalog
+            3269: 'ldaps-gc',                # LDAP GC SSL
+            
+            # === NETWORK SERVICES ===
+            23: 'telnet',                    # Telnet
+            161: 'snmp',                     # SNMP
+            162: 'snmptrap',                 # SNMP Trap
+            514: 'syslog',                   # Syslog
+            1812: 'radius',                  # RADIUS
+            1813: 'radius-acct',             # RADIUS Accounting
+            1645: 'radius',                  # RADIUS (old)
+            1646: 'radius-acct',             # RADIUS Accounting (old)
+            123: 'ntp',                      # NTP
+            67: 'dhcp-server',               # DHCP Server
+            68: 'dhcp-client',               # DHCP Client
+            
+            # === VIRTUALIZATION & CONTAINERS ===
+            2375: 'docker',                  # Docker API
+            2376: 'docker',                  # Docker API SSL
+            2377: 'docker-swarm',            # Docker Swarm
+            2379: 'etcd',                    # etcd
+            2380: 'etcd-peer',               # etcd Peer
+            6443: 'kubernetes',              # Kubernetes API
+            10250: 'kubelet',                # Kubelet API
+            10255: 'kubelet-readonly',       # Kubelet Read-only
+            10256: 'kube-proxy',             # Kube Proxy
+            8443: 'openshift',               # OpenShift
+            8006: 'proxmox',                 # Proxmox
+            
+            # === MONITORING ===
+            9090: 'prometheus',              # Prometheus
+            9093: 'alertmanager',            # Alertmanager
+            9100: 'node-exporter',           # Node Exporter
+            3000: 'grafana',                 # Grafana
+            5601: 'kibana',                  # Kibana
+            5044: 'logstash',                # Logstash
+            10051: 'zabbix',                 # Zabbix Server
+            10050: 'zabbix-agent',           # Zabbix Agent
+            8090: 'nagios',                  # Nagios
+            
+            # === MESSAGING & QUEUING ===
+            5672: 'rabbitmq',                # RabbitMQ
+            5671: 'rabbitmq-ssl',            # RabbitMQ SSL
+            1883: 'mqtt',                    # MQTT
+            8883: 'mqtt-ssl',                # MQTT SSL
+            61613: 'activemq',               # ActiveMQ
+            61614: 'activemq-ssl',           # ActiveMQ SSL
+            61616: 'activemq',               # ActiveMQ Alternative
+            9092: 'kafka',                   # Kafka
+            
+            # === APPLICATION SERVICES ===
+            8009: 'ajp',                     # AJP
+            9000: 'http',                    # HTTP
+            9001: 'http',                    # HTTP
+            10000: 'webmin',                 # Webmin
+            8081: 'jenkins',                 # Jenkins
+            8090: 'confluence',              # Confluence
+            8080: 'tomcat',                  # Tomcat
+            4848: 'glassfish',               # GlassFish
+            8686: 'jetty',                   # Jetty
+            8082: 'sonarqube',               # SonarQube
+            8083: 'nexus',                   # Nexus
+            8084: 'gitlab',                  # GitLab
+            8085: 'jira',                    # Jira
+            
+            # === GAMING & MEDIA ===
+            25565: 'minecraft',              # Minecraft
+            27015: 'steam',                  # Steam
+            27016: 'steam',                  # Steam
+            7777: 'unreal',                  # Unreal Tournament
+            28960: 'call-of-duty',           # Call of Duty
+            3074: 'xbox-live',               # Xbox Live
+            3478: 'stun',                    # STUN
+            3479: 'stun',                    # STUN
+            
+            # === SECURITY SERVICES ===
+            515: 'lpd',                      # Line Printer Daemon
+            631: 'ipp',                      # Internet Printing
+            873: 'rsync',                    # Rsync
+            2049: 'nfs',                     # NFS
+            6000: 'x11',                     # X11
+            6001: 'x11',                     # X11
+        }
+    
+    def _get_service_banner(self, service: str) -> str:
+        """Get appropriate banner for service"""
+        banners = {
+            # Windows services
+            'msrpc': 'Microsoft RPC Endpoint Mapper',
+            'netbios-ssn': 'NetBIOS Session Service',
+            'microsoft-ds': 'SMB File Sharing Service',
+            'rdp': 'Remote Desktop Protocol',
+            'wsman': 'Windows Remote Management',
+            'wsman-ssl': 'Windows Remote Management SSL',
+            
+            # VMware services
+            'vmware-auth': 'VMware Authentication Daemon',
+            'vmware-console': 'VMware Console Service',
+            
+            # Web services
+            'http': 'HTTP Service',
+            'https': 'HTTPS Service',
+            
+            # Mail services
+            'smtp': 'SMTP Service',
+            'smtps': 'SMTP SSL Service',
+            'pop3': 'POP3 Service',
+            'pop3s': 'POP3 SSL Service',
+            'imap': 'IMAP Service',
+            'imaps': 'IMAP SSL Service',
+            
+            # File transfer
+            'ftp': 'FTP Service',
+            'ssh': 'SSH Service',
+            'tftp': 'TFTP Service',
+            'sftp': 'SFTP Service',
+            'ftps': 'FTP SSL Service',
+            
+            # Database services
+            'mysql': 'MySQL Database',
+            'postgresql': 'PostgreSQL Database',
+            'mongodb': 'MongoDB Database',
+            'redis': 'Redis Database',
+            'memcached': 'Memcached Service',
+            'mssql': 'Microsoft SQL Server',
+            'oracle': 'Oracle Database',
+            'elasticsearch': 'Elasticsearch',
+            'cassandra': 'Apache Cassandra',
+            
+            # Directory services
+            'dns': 'DNS Service',
+            'ldap': 'LDAP Service',
+            'ldaps': 'LDAP SSL Service',
+            'ldap-gc': 'LDAP Global Catalog',
+            
+            # Network services
+            'telnet': 'Telnet Service',
+            'snmp': 'SNMP Service',
+            'snmptrap': 'SNMP Trap Service',
+            'syslog': 'Syslog Service',
+            'radius': 'RADIUS Service',
+            'radius-acct': 'RADIUS Accounting',
+            'ntp': 'NTP Service',
+            'dhcp-server': 'DHCP Server',
+            'dhcp-client': 'DHCP Client',
+            
+            # Virtualization & Containers
+            'docker': 'Docker API',
+            'docker-swarm': 'Docker Swarm',
+            'etcd': 'etcd Service',
+            'etcd-peer': 'etcd Peer',
+            'kubernetes': 'Kubernetes API',
+            'kubelet': 'Kubelet API',
+            'kubelet-readonly': 'Kubelet Read-only',
+            'kube-proxy': 'Kube Proxy',
+            'openshift': 'OpenShift',
+            'proxmox': 'Proxmox VE',
+            
+            # Monitoring
+            'prometheus': 'Prometheus Metrics',
+            'alertmanager': 'Alertmanager',
+            'node-exporter': 'Node Exporter',
+            'grafana': 'Grafana Dashboard',
+            'kibana': 'Kibana Dashboard',
+            'logstash': 'Logstash',
+            'zabbix': 'Zabbix Server',
+            'zabbix-agent': 'Zabbix Agent',
+            'nagios': 'Nagios',
+            
+            # Messaging & Queuing
+            'rabbitmq': 'RabbitMQ',
+            'rabbitmq-ssl': 'RabbitMQ SSL',
+            'mqtt': 'MQTT Service',
+            'mqtt-ssl': 'MQTT SSL',
+            'activemq': 'ActiveMQ',
+            'activemq-ssl': 'ActiveMQ SSL',
+            'kafka': 'Apache Kafka',
+            
+            # Application Services
+            'ajp': 'AJP Service',
+            'webmin': 'Webmin Administration',
+            'jenkins': 'Jenkins CI/CD',
+            'confluence': 'Confluence',
+            'tomcat': 'Apache Tomcat',
+            'glassfish': 'GlassFish Server',
+            'jetty': 'Jetty Server',
+            'sonarqube': 'SonarQube',
+            'nexus': 'Nexus Repository',
+            'gitlab': 'GitLab',
+            'jira': 'Jira',
+            
+            # Gaming & Media
+            'minecraft': 'Minecraft Server',
+            'steam': 'Steam Gaming',
+            'unreal': 'Unreal Tournament',
+            'call-of-duty': 'Call of Duty',
+            'xbox-live': 'Xbox Live',
+            'stun': 'STUN Service',
+            
+            # Other services
+            'lpd': 'Line Printer Daemon',
+            'ipp': 'Internet Printing Protocol',
+            'rsync': 'Rsync Service',
+            'nfs': 'Network File System',
+            'x11': 'X Window System',
+        }
+        return banners.get(service, f'{service.replace("-", " ").title()} Service')
+    
+    def _is_ssl_service(self, port: int) -> bool:
+        """Check if service typically uses SSL/TLS"""
+        ssl_ports = {
+            443, 465, 563, 585, 614, 636, 989, 990, 992, 993, 994, 995,
+            1443, 2376, 3269, 3389, 5986, 6443, 8443, 9443, 5671, 8883,
+            61614
+        }
+        return port in ssl_ports

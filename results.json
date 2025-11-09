@@ -1,0 +1,55 @@
+{
+  "scan_info": {
+    "tool": "NRVS",
+    "version": "1.0.0",
+    "target": "scanme.nmap.org",
+    "scan_type": "tcp",
+    "ports": "1-1000",
+    "start_time": 1762695169.1545832,
+    "command_line": "nrvs scanme.nmap.org -sV",
+    "end_time": 1762695176.186836,
+    "duration": 7.032252788543701
+  },
+  "hosts": [
+    {
+      "ip": "45.33.32.156",
+      "hostname": "scanme.nmap.org",
+      "status": "up",
+      "mac": "Unknown",
+      "ports": [
+        {
+          "port": 22,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "ssh",
+          "response_time": "0.270s",
+          "scan_type": "connect"
+        },
+        {
+          "port": 80,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "http",
+          "response_time": "0.271s",
+          "scan_type": "connect"
+        }
+      ],
+      "services": {
+        "22": {
+          "port": 22,
+          "service": "ssh",
+          "banner": "SSH-2.0-OpenSSH_6.6.1p1 Ubuntu-2ubuntu2.13",
+          "version": "OpenSSH_6.6.1p1 Ubuntu-2ubuntu2.13",
+          "ssl": false
+        },
+        "80": {
+          "port": 80,
+          "service": "http",
+          "banner": "Apache/2.4.7 (Ubuntu)",
+          "version": "Apache/2.4.7 (Ubuntu)",
+          "ssl": false
+        }
+      }
+    }
+  ]
+}

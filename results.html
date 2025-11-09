@@ -1,0 +1,86 @@
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>NRVS Scan Report</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 20px; }
+            .header { background: #2c3e50; color: white; padding: 20px; border-radius: 5px; }
+            .section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+            table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+            th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+            th { background-color: #f2f2f2; }
+            .high { color: red; font-weight: bold; }
+            .medium { color: orange; }
+            .low { color: green; }
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h1>NRVS Scan Report</h1>
+            <p>Generated on: 1762695201.1478481</p>
+        </div>
+        
+        <div class="section">
+            <h2>Scan Information</h2>
+            <p><strong>Target:</strong> scanme.nmap.org</p>
+            <p><strong>Scan Type:</strong> tcp</p>
+            <p><strong>Duration:</strong> 7.29 seconds</p>
+        </div>
+        
+        
+        <div class="section">
+            <h2>Discovered Hosts (1)</h2>
+            <table>
+                <tr>
+                    <th>IP Address</th>
+                    <th>Hostname</th>
+                    <th>MAC Address</th>
+                    <th>Status</th>
+                    <th>Open Ports</th>
+                </tr>
+                
+                <tr>
+                    <td>45.33.32.156</td>
+                    <td>scanme.nmap.org</td>
+                    <td>Unknown</td>
+                    <td>up</td>
+                    <td>2</td>
+                </tr>
+                
+            </table>
+        </div>
+        
+        
+        
+        
+        <div class="section">
+            <h3>Open Ports on 45.33.32.156</h3>
+            <table>
+                <tr>
+                    <th>Port</th>
+                    <th>Protocol</th>
+                    <th>State</th>
+                </tr>
+                
+                <tr>
+                    <td>22</td>
+                    <td>tcp</td>
+                    <td>open</td>
+                </tr>
+                
+                <tr>
+                    <td>80</td>
+                    <td>tcp</td>
+                    <td>open</td>
+                </tr>
+                
+            </table>
+        </div>
+        
+        
+        
+        
+    </body>
+    </html>
+    

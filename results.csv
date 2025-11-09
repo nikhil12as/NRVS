@@ -1,0 +1,2 @@
+IP,Hostname,MAC,Status,Open Ports,Services,Vulnerabilities
+45.33.32.156,scanme.nmap.org,Unknown,up,"22/tcp, 80/tcp","22:ssh, 80:http",
